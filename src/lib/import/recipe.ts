@@ -1,6 +1,8 @@
 // Recipe pages: nearly every recipe site embeds a schema.org Recipe as JSON-LD for search engines.
 // We read its name, yield and ingredient lines, then split each line into amount, unit and food.
 
+import { isKoreanLine, parseKoreanLine } from './recipe-ko'
+
 export interface RecipeDraft {
   name: string
   servings: number | null
@@ -132,6 +134,7 @@ function unitInfo(word: string): { unit: string; factor: number } | null {
 const NOISE = /\b(to taste|nach belieben|optional|for serving|zum servieren|finely|fein|chopped|gehackt|diced|gewürfelt|sliced|geschnitten|minced|fresh|frisch|large|gross|small|klein|medium|mittel|about|etwa|ca\.?|of)\b/gi
 
 export function parseIngredientLine(line: string): ParsedLine {
+  if (isKoreanLine(line)) return parseKoreanLine(line)
   // whitespace folded first: a long run of it cannot make the patterns below backtrack for long
   let s = line
     .replace(/\s+/g, ' ')

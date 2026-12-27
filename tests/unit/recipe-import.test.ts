@@ -40,6 +40,30 @@ describe('recipe pages', () => {
     expect(parseIngredientLine('trái cây')).toMatchObject({ amount: null, food: 'trái cây' })
     expect(parseIngredientLine('quả trứng')).toMatchObject({ amount: null, food: 'quả trứng' })
   })
+  it('understands Korean units, count words and number words, before or after the food', () => {
+    expect(parseIngredientLine('200g 닭가슴살')).toMatchObject({ amount: 200, unit: 'g', food: '닭가슴살' })
+    expect(parseIngredientLine('닭가슴살 약 100그램')).toMatchObject({ amount: 100, unit: 'g', food: '닭가슴살' })
+    expect(parseIngredientLine('계란 2개')).toMatchObject({ amount: 2, unit: null, food: '계란' })
+    expect(parseIngredientLine('달걀 두 개')).toMatchObject({ amount: 2, unit: null, food: '달걀' })
+    expect(parseIngredientLine('밥 한 공기')).toMatchObject({ amount: 1, unit: null, food: '밥' })
+    expect(parseIngredientLine('현미밥 1공기 반')).toMatchObject({ amount: 1.5, unit: null, food: '현미밥' })
+    expect(parseIngredientLine('간장 2큰술')).toMatchObject({ amount: 2, unit: 'tbsp', food: '간장' })
+    expect(parseIngredientLine('우유 1/2컵')).toMatchObject({ amount: 0.5, unit: 'cup', food: '우유' })
+    expect(parseIngredientLine('쌀 1,000g')).toMatchObject({ amount: 1000, unit: 'g', food: '쌀' })
+    // the weight says more than the count
+    expect(parseIngredientLine('두부 1모(300g)')).toMatchObject({ amount: 300, unit: 'g', food: '두부' })
+    // 근 is 600 g of meat but 400 g of vegetables: the amount stays open
+    expect(parseIngredientLine('돼지고기 한 근')).toMatchObject({ amount: null, unit: null, food: '돼지고기' })
+    // a food that starts with a number word keeps its name
+    expect(parseIngredientLine('두부')).toMatchObject({ amount: null, food: '두부' })
+    expect(parseIngredientLine('한우 100g')).toMatchObject({ amount: 100, unit: 'g', food: '한우' })
+    // cooking notes go, ground meat stays ground
+    expect(parseIngredientLine('소금 약간')).toMatchObject({ amount: null, food: '소금' })
+    expect(parseIngredientLine('다진 마늘 1큰술')).toMatchObject({ amount: 1, unit: 'tbsp', food: '마늘' })
+    expect(parseIngredientLine('다진 소고기 200g')).toMatchObject({ amount: 200, unit: 'g', food: '다진 소고기' })
+    // the same line typed on a Mac arrives decomposed
+    expect(parseIngredientLine('계란 2개'.normalize('NFD'))).toMatchObject({ amount: 2, food: '계란' })
+  })
   it('understands Chinese units, classifiers and number words', () => {
     expect(parseIngredientLine('200克鸡胸肉')).toMatchObject({ amount: 200, unit: 'g', food: '鸡胸肉' })
     expect(parseIngredientLine('300毫升牛奶')).toMatchObject({ amount: 300, unit: 'ml', food: '牛奶' })
