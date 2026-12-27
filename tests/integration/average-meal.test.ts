@@ -76,6 +76,9 @@ describe('my average meal', () => {
     expect(mealShare(zh[2], zh)).toBe(0.3)
     expect(mealShare(zh[3], zh)).toBeCloseTo(0.15)
     expect(mealShare({ id: 'x', name: '午飯' }, zh)).toBe(0.3)
+    // Korean names count as a whole too: 저녁 후 간식 is a snack after dinner
+    const ko = [{ id: 'a', name: '아침' }, { id: 'b', name: '점심 식사' }, { id: 'c', name: '저녁' }, { id: 'd', name: '저녁 후 간식' }]
+    expect(ko.map((s) => mealShare(s, ko)).map((x) => Math.round(x * 100))).toEqual([25, 30, 30, 15])
     expect(meanOfDays([{ date: 'a', nutrients: { energy: 301, protein: 10.04 } }, { date: 'b', nutrients: { energy: 400 } }])).toEqual({ energy: 351, protein: 5 })
   })
 })
