@@ -8,10 +8,11 @@ import pt from '@/i18n/pt'
 import vi from '@/i18n/vi'
 import zh from '@/i18n/zh'
 import zhHant from '@/i18n/zh-Hant'
+import ko from '@/i18n/ko'
 import { translator } from '@/i18n'
 import { intlLocale, localName, pickLocale } from '@/i18n/locales'
 
-const PACKS = { de, fr, it: it_, es, pt, vi, 'zh-Hans': zh, 'zh-Hant': zhHant }
+const PACKS = { de, fr, it: it_, es, pt, vi, 'zh-Hans': zh, 'zh-Hant': zhHant, ko }
 
 describe('translations', () => {
   for (const [lang, pack] of Object.entries(PACKS)) {
@@ -28,6 +29,9 @@ describe('translations', () => {
   }
   it('orders the Chinese weekdays Sunday first, as the supplement editor indexes them', () => {
     expect(zh['weekday.short']).toBe('周日,周一,周二,周三,周四,周五,周六')
+  })
+  it('orders the Korean weekdays Sunday first too', () => {
+    expect(ko['weekday.short']).toBe('일,월,화,수,목,금,토')
   })
   it('interpolates and falls back to English for unknown locales', () => {
     expect(translator('de')('add.logged', { name: 'Hafer' })).toBe('Hafer eingetragen')
@@ -51,7 +55,9 @@ describe('translations', () => {
     expect(pickLocale(['zh-HK'])).toBe('zh-Hant')
     expect(pickLocale(['zh-MO'])).toBe('zh-Hant')
     expect(pickLocale(['zh-CN', 'zh-TW'])).toBe('zh-Hans')
+    expect(pickLocale('ko-KR,ko;q=0.9,en;q=0.8')).toBe('ko')
     expect(pickLocale(['ja-JP'])).toBe('en')
+    expect(intlLocale('ko')).toBe('ko-KR')
     expect(intlLocale('zh-Hans')).toBe('zh-CN')
     expect(intlLocale('zh-Hant')).toBe('zh-TW')
     // a Taiwan source's name stored under zh-TW shows in Traditional Chinese, not in Simplified

@@ -117,6 +117,12 @@ describe('profile, targets, export and deletion', () => {
     expect(zh.json.user.settings.mealSlots.map((s: { name: string }) => s.name)).toEqual(['早餐', '午餐', '晚餐', '加餐'])
   })
 
+  it('localises default meal names into Korean', async () => {
+    const u = await signUp('lang-ko')
+    const ko = await call(patchMe, 'PATCH', '/api/v1/me', { cookie: u.cookie, body: { locale: 'ko' } })
+    expect(ko.json.user.settings.mealSlots.map((s: { name: string }) => s.name)).toEqual(['아침', '점심', '저녁', '간식'])
+  })
+
   it('versions targets by date', async () => {
     const u = await signUp('targets')
     await call(putTargets, 'PUT', '/x', { cookie: u.cookie, body: { effectiveFrom: '2026-01-01', targets: { energy: 2500, protein: 160 } } })

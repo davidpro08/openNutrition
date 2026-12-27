@@ -69,6 +69,7 @@ const DEFAULT_MEAL_NAMES: Record<string, Record<string, string>> = {
   vi: { breakfast: 'Bữa sáng', lunch: 'Bữa trưa', dinner: 'Bữa tối', snacks: 'Ăn vặt' },
   'zh-Hans': { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', snacks: '加餐' },
   'zh-Hant': { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', snacks: '點心' },
+  ko: { breakfast: '아침', lunch: '점심', dinner: '저녁', snacks: '간식' },
 }
 
 /** Default meal names follow the language as long as the user has not renamed them. */

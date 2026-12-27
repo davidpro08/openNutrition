@@ -73,6 +73,7 @@ describe('picker words', () => {
     expect(pickLocale(['zh-Hant'])).toBe('zh-Hant')
     expect(pickLocale(['zh-Hant-HK'])).toBe('zh-Hant')
     expect(pickLocale(['zh-MO'])).toBe('zh-Hant')
+    expect(pickLocale(['ko-KR'])).toBe('ko')
     expect(pickLocale(['ja-JP'])).toBe('en')
     expect(pickLocale([])).toBe('en')
   })
@@ -83,7 +84,7 @@ describe('picker words', () => {
   })
 
   it('uses no em dashes (openGym copy rule)', () => {
-    for (const l of ['en', 'de', 'fr', 'it', 'es', 'pt', 'vi', 'zh-Hans', 'zh-Hant'] as const) {
+    for (const l of ['en', 'de', 'fr', 'it', 'es', 'pt', 'vi', 'zh-Hans', 'zh-Hant', 'ko'] as const) {
       const t = messages(l)
       for (const k of PACK_KEYS.en) expect(t(k as Parameters<typeof t>[0]), `${l} ${k}`).not.toContain('—')
     }

@@ -75,7 +75,7 @@ export function isOpenNutritionManifest(body: unknown): boolean {
   return !!b && [b.name, b.short_name].some((v) => typeof v === 'string' && /opennutrition/i.test(v))
 }
 
-export const LOCALES = ['en', 'de', 'fr', 'it', 'es', 'pt', 'vi', 'zh-Hans', 'zh-Hant'] as const
+export const LOCALES = ['en', 'de', 'fr', 'it', 'es', 'pt', 'vi', 'zh-Hans', 'zh-Hant', 'ko'] as const
 export type Locale = (typeof LOCALES)[number]
 
 /** The first of the phone's languages the picker speaks, English otherwise. */
@@ -407,6 +407,40 @@ const PACKS: Record<Locale, Pack> = {
     found: '{host} 是 openNutrition 伺服器。',
     localNote: '你的飲食日記留在這支手機上，不需要伺服器。',
     otherLabel: '其他伺服器',
+  },
+  ko: {
+    title: '서버 연결',
+    lead: 'openNutrition은 식단 기록을 내 서버에 저장해요. 서버 주소를 입력해 로그인하세요.',
+    label: '서버 주소',
+    placeholder: 'food.example.org',
+    connect: '연결',
+    checking: '확인 중…',
+    opening: '{host} 여는 중…',
+    'err.empty': 'openNutrition 서버 주소를 입력해 주세요.',
+    'err.invalid': '올바른 웹 주소가 아닌 것 같아요.',
+    'err.insecure': '인터넷에 있는 서버에는 https://를 사용하세요. http://는 집 네트워크에서만 쓸 수 있어요.',
+    'err.credentials': '주소에서 이름과 비밀번호를 빼 주세요. 로그인은 다음 화면에서 해요.',
+    'err.unreachable': '{host}에서 응답이 없어요. 주소가 맞는지, 이 휴대폰에서 접속할 수 있는지(VPN, Wi-Fi) 확인하세요.',
+    'err.down': '{host}: openNutrition 서버지만 지금 데이터베이스가 응답하지 않아요. 1분쯤 뒤에 다시 시도하세요.',
+    'err.other': '{host}에서 응답은 왔지만 openNutrition 서버가 아니에요.',
+    offlineTitle: '서버가 응답하지 않아요',
+    offlineLead: '{host}에 연결하지 못했어요. 인터넷이나 VPN 연결을 확인하고 다시 시도하세요.',
+    retry: '다시 시도',
+    change: '다른 서버 사용',
+    or: '또는',
+    local: '이 휴대폰에서만 사용',
+    localHint: '서버도 계정도 필요 없어요. 모든 내용이 이 휴대폰에만 저장되고 인터넷 없이도 쓸 수 있어요. 다른 기기에서는 볼 수 없고, 식사 사진 분석에는 직접 발급받은 AI 키가 필요해요.',
+    localOpening: '휴대폰을 준비하는 중…',
+    selfHost: '아직 서버가 없나요? openNutrition은 Docker로 직접 운영하는 자유 소프트웨어예요.',
+    selfHostLink: '서버 설치 방법',
+    current: '현재 서버',
+    currentLocal: '이 휴대폰에서만',
+    continueTo: '계속: {host}',
+    continueLocal: '이 휴대폰에서 계속',
+    'st.ok': 'openNutrition이 응답하고 있어요.',
+    found: 'openNutrition 서버예요: {host}.',
+    localNote: '식단 기록은 이 휴대폰에만 저장되고 서버가 필요 없어요.',
+    otherLabel: '다른 서버',
   },
 }
 

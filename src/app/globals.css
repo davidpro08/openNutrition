@@ -196,7 +196,7 @@
   --color-carbs: var(--carbs);
   --color-fat: var(--fat);
   --radius-card: var(--r-card);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
 }
 
 * { -webkit-tap-highlight-color: transparent; }
@@ -213,6 +213,8 @@ body {
   font-variant-numeric: tabular-nums;
   overflow-x: clip;
 }
+/* Korean breaks lines between words, not inside them; a word too long for its box still wraps */
+[lang="ko"] { word-break: keep-all; overflow-wrap: break-word; }
 :focus { outline: none; }
 :focus-visible { outline: 2.5px solid var(--acc-ink); outline-offset: 2px; border-radius: 6px; }
 @layer base {
