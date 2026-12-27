@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { call, freshDb, signUp } from '../helpers'
 import { POST as describeMeal } from '@/app/api/v1/foods/describe/route'
 import { PATCH as patchMe } from '@/app/api/v1/me/route'
-import { splitMeal } from '@/modules/foods/match'
+import { matchLine, splitMeal } from '@/modules/foods/match'
 import { resetConfig } from '@/server/config'
 import { upsertFoods } from '@/modules/foods/service'
 import { POST as contribute } from '@/app/api/v1/foods/route'
@@ -53,6 +53,24 @@ describe('describe your meal', () => {
     expect(splitMeal('和牛和鸡蛋', 'zh-Hans')).toEqual(['和牛', '鸡蛋'])
     // a Chinese-locale user may still type English; keep the English conjunctions
     expect(splitMeal('2 eggs and 200 g rice', 'zh-Hans')).toEqual(['2 eggs', '200 g rice'])
+  })
+  it('splits a meal in Korean, where the "and" hangs on the word before it', () => {
+    expect(splitMeal('계란 2개랑 밥 한 공기', 'ko')).toEqual(['계란 2개', '밥 한 공기'])
+    expect(splitMeal('닭가슴살 100g과 현미밥, 김치', 'ko')).toEqual(['닭가슴살 100g', '현미밥', '김치'])
+    expect(splitMeal('고구마와 우유 200ml', 'ko')).toEqual(['고구마', '우유 200ml'])
+    expect(splitMeal('계란이랑 빵 하고 오이랑 당근', 'ko')).toEqual(['계란', '빵', '오이', '당근'])
+    // 사과, 견과 and 노랑 end like an "and" but are words
+    expect(splitMeal('사과 1개, 견과 30g', 'ko')).toEqual(['사과 1개', '견과 30g'])
+    expect(splitMeal('사과 반쪽과 노랑 파프리카', 'ko')).toEqual(['사과 반쪽', '노랑 파프리카'])
+    expect(splitMeal('2 eggs and 200 g rice', 'ko')).toEqual(['2 eggs', '200 g rice'])
+  })
+  it('matches a Korean meal to foods with amounts', async () => {
+    const found = await Promise.all(splitMeal('계란 두 개랑 바나나 1개, 밥 200g', 'ko').map((line) => matchLine(h.db, alice.id, line, { plate: true, locale: 'ko' })))
+    expect(found.map((i) => [i.food?.name, i.amount])).toEqual([
+      ['Egg, whole, raw', 2],
+      ['Bananas, ripe and slightly ripe, raw', 1],
+      ['Rice, white, long-grain, cooked', 200],
+    ])
   })
   it('splits a meal in Traditional Chinese (Taiwan) the same way', () => {
     expect(splitMeal('兩顆蛋、一根香蕉和200克希臘優格', 'zh-Hant')).toEqual(['兩顆蛋', '一根香蕉', '200克希臘優格'])

@@ -1,6 +1,6 @@
-// The scripts a search key keeps. Han is active today; Kana and Hangul are declared here so the
-// Japanese and Korean translations can turn them on with one line plus a migration, instead of
-// rediscovering the ranges in every file. SQL cannot import this module, so a migration that enables
+// The scripts a search key keeps. Han and Hangul are active today; Kana is declared here so a
+// Japanese translation can turn it on with one line plus a migration, instead of rediscovering the
+// ranges in every file. SQL cannot import this module, so a migration that enables
 // another script must copy `scriptSqlClass([...])` into its character class and the tests below
 // compare the two.
 export type ScriptRange = readonly [start: number, end: number]

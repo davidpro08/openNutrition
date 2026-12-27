@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { scriptSqlClass } from '@/modules/foods/scripts'
+const hangulSql = readFileSync(new URL('../../drizzle/0022_search_text_hangul.sql', import.meta.url), 'utf8')
 
 type Journal = { entries: { idx: number; when: number; tag: string }[] }
 const journal = JSON.parse(readFileSync(new URL('../../drizzle/meta/_journal.json', import.meta.url), 'utf8')) as Journal
@@ -30,5 +31,8 @@ describe('migration journal', () => {
     expect(hanExtSql).not.toContain(String.fromCodePoint(0x8c48))
     expect(hanExtSql).toContain(String.fromCodePoint(0x20000))
     expect(hanExtSql).toContain(String.fromCodePoint(0x323af))
+  })
+  it('keeps the Han and Hangul range in 0022 equal to searchKey', () => {
+    expect(hangulSql.split(scriptSqlClass(['han', 'hangul']))).toHaveLength(5)
   })
 })

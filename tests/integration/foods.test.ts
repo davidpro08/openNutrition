@@ -305,6 +305,14 @@ describe('searching in other languages', () => {
     for (const q of ['poulet', 'petto di pollo', 'pechuga de pollo', 'peito de frango']) expect(await names(q), q).toContain('Chicken, breast, skinless, raw')
     for (const q of ['flocons d’avoine', 'fiocchi di avena', 'copos de avena', 'flocos de aveia']) expect(await names(q), q).toContain('Oats, rolled')
   })
+  it('Korean words find the English record, written together or apart, and a Korean name finds itself', async () => {
+    for (const q of ['닭가슴살', '닭 가슴살', '닭가슴살'.normalize('NFD')]) expect(await searchNames(q, 'ko'), q).toContain('Chicken, breast, skinless, raw')
+    expect(await searchNames('귀리', 'ko')).toContain('Oats, rolled')
+    expect(await searchNames('닭가슴살', 'en')).toEqual([])
+    await upsertFoods(h.db, [base({ sourceId: 'ko-own', name: '엄마표 닭가슴살 볶음', nutrients: { energy: 150 } })])
+    expect((await searchNames('닭가슴살', 'ko'))).toContain('엄마표 닭가슴살 볶음')
+    expect(await searchNames('엄마표', 'en')).toEqual(['엄마표 닭가슴살 볶음'])
+  })
   it('Vietnamese words find the English record, but only in a Vietnamese search', async () => {
     expect(await searchNames('ức gà', 'vi')).toContain('Chicken, breast, skinless, raw')
     expect(await searchNames('uc ga', 'vi')).toContain('Chicken, breast, skinless, raw')

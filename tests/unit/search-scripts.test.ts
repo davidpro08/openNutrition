@@ -18,7 +18,7 @@ describe('search scripts', () => {
     expect(drop.test('鸡')).toBe(false)
   })
 
-  it('can enable kana and Hangul later without changing the Han class', () => {
+  it('can enable kana and Hangul without changing the Han class', () => {
     expect(dropped('あ', ['han', 'kana'])).toBe(false)
     expect(dropped('한', ['han', 'kana'])).toBe(true)
     expect(dropped('한', ['han', 'hangul'])).toBe(false)
@@ -31,15 +31,14 @@ describe('search scripts', () => {
     expect(sql).toContain(String.fromCodePoint(0x20000))
     expect(sql).toContain(String.fromCodePoint(0x323af))
     expect(sql).not.toContain(String.fromCodePoint(0x8c48))
-    // Declared for the future packs, but not active in searchKey yet.
+    // Declared for a future Japanese pack, but not active in searchKey yet.
     expect(SEARCH_SCRIPTS.kana.ranges.length).toBeGreaterThan(0)
-    expect(SEARCH_SCRIPTS.hangul.ranges.length).toBeGreaterThan(0)
   })
 
-  it('keeps Han through searchKey, but not kana or Hangul yet', () => {
+  it('keeps Han and Hangul through searchKey, but not kana yet', () => {
     expect(searchKey('𠮷野家')).toBe('𠮷野家')
     expect(searchKey('鸡𠮷')).toBe('鸡𠮷')
     expect(searchKey('あ')).toBe('')
-    expect(searchKey('한')).toBe('')
+    expect(searchKey('한')).toBe('한')
   })
 })

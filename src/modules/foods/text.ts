@@ -1,10 +1,10 @@
 import { scriptRegExp } from './scripts'
 
-// Han is active; kana and Hangul are declared in scripts.ts for the Japanese and Korean packs, but
-// keeping them before those packs exist would make keys that no locale can search.
-const DROP = scriptRegExp(['han'], 'gu')
+// Han and Hangul are active; kana is declared in scripts.ts for a Japanese pack, but keeping it before
+// that pack exists would make keys that no locale can search.
+const DROP = scriptRegExp(['han', 'hangul'], 'gu')
 
-/** Lowercase, strip accents and punctuation, collapse whitespace, keep Han: the form stored in search_text. */
+/** Lowercase, strip accents and punctuation, collapse whitespace, keep Han and Hangul: the form stored in search_text. */
 export function searchKey(...parts: (string | null | undefined)[]): string {
   return parts
     .filter(Boolean)
@@ -18,6 +18,9 @@ export function searchKey(...parts: (string | null | undefined)[]): string {
     // CJK names carry no separators, so dropping Han left the key empty and gave every Chinese name
     // the same (useless) key. Keep all of Han, including the astral extensions, not only the BMP.
     .replace(DROP, ' ')
+    // NFD took Hangul syllables apart into jamo; put them back together, so a key stays short and reads
+    // like the name. Nothing else that is left composes: the accents are gone.
+    .normalize('NFC')
     .replace(/\s+/g, ' ')
     .trim()
 }

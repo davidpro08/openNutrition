@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Food } from '@/lib/client/types'
 import { api, ApiError, useApi } from '@/lib/client/api'
+import { canSearch } from '@/lib/searchQuery'
 import { normalizeBarcode, type BarcodeFormat } from '@/lib/barcode'
 import { useApp } from './AppProvider'
 import { BarcodeScanner } from './BarcodeScanner'
@@ -32,7 +33,7 @@ function PickerBody({ initialQuery, onPick, scan }: { initialQuery: string; onPi
     const id = setTimeout(() => setDq(q.trim()), 250)
     return () => clearTimeout(id)
   }, [q])
-  const r = useApi<{ items: Food[] }>(dq.length >= 2 ? `/api/v1/foods?q=${encodeURIComponent(dq)}&pageSize=15` : null)
+  const r = useApi<{ items: Food[] }>(canSearch(dq) ? `/api/v1/foods?q=${encodeURIComponent(dq)}&pageSize=15` : null)
 
   const lookup = useCallback(
     async (raw: string, format?: BarcodeFormat) => {

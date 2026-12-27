@@ -15,6 +15,7 @@ import Icon from './Icon'
 import { Empty, ErrorBox, NumberInput, Segmented, Sheet, Skeleton, toast, errorText, Tip } from './ui'
 import { api, ApiError, invalidate, useApi } from '@/lib/client/api'
 import { localISO } from '@/lib/client/format'
+import { canSearch } from '@/lib/searchQuery'
 import { nutrientsFor } from '@/lib/nutrients/calc'
 import { portionFor } from './units'
 import type { Food, Totals } from '@/lib/client/types'
@@ -61,7 +62,7 @@ export function FoodBrowser({ mode, date, meal }: { mode: 'log' | 'browse'; date
   const favs = useApi<{ items: Food[] }>('/api/v1/favourites')
   const favIds = new Set(favs.data?.items.map((f) => f.id))
   const dq = useDebounced(q.trim(), 220)
-  const searching = dq.length >= 2 || !!category
+  const searching = canSearch(dq) || !!category
   const pick = (f: Food, kind: string) => {
     if (multi) setPicked((p) => (p.some((x) => x.id === f.id) ? p.filter((x) => x.id !== f.id) : [...p, f]))
     else setSelected({ food: sheetFoodFromFood(f), kind })
@@ -324,9 +325,9 @@ function SearchResults({ q, category, byProtein, onPick, pickedIds }: { q: strin
       {page > 1 && (
         <button className="btn plain sm mb-3" onClick={() => setPage((p) => p - 1)}><Icon name="chevronLeft" /> {t('foods.previous')}</button>
       )}
-      {res.data && res.data.items.length === 0 && <Empty icon="magnifier" title={t('add.noResults')}>{q.length >= 2 ? t('foods.noResultsHint') : null}</Empty>}
+      {res.data && res.data.items.length === 0 && <Empty icon="magnifier" title={t('add.noResults')}>{canSearch(q) ? t('foods.noResultsHint') : null}</Empty>}
 
-      {q.length >= 2 && res.data && (
+      {canSearch(q) && res.data && (
         <div className="sect-b mt-1">
           {live('off') && countryName && (
             <button className="lrow tap" onClick={() => searchOnline('off', true)} disabled={onlineBusy}>

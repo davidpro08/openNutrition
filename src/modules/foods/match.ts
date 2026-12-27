@@ -4,9 +4,11 @@
 import type { Db } from '@/db'
 import { nutrientsFor } from '@/lib/nutrients/calc'
 import { parseIngredientLine } from '@/lib/import/recipe'
+import { splitKorean } from '@/lib/import/recipe-ko'
 import { basisFromSnapshot, snapshotFromFood } from '../diary/snapshot'
 import { foodDto, searchFoods, type Food, type SearchInput } from './service'
 import { englishFor } from './terms'
+import { ONE_HANGUL } from './terms-ko'
 
 // On a plate these are cooked; "150 g rice" in a described meal is never 150 g of dry rice.
 const EATEN_COOKED = /\b(rice|reis|pasta|spaghetti|noodles?|nudeln|teigwaren|quinoa|couscous|bulgur|lentils?|linsen|beans|bohnen|potato(es)?|kartoffeln?|barley|millet)\b/i
@@ -15,9 +17,9 @@ const SAYS_RAW = /\b(raw|dry|dried|uncooked|roh|trocken|ungekocht)\b/i
 /** `plate`: the line describes food as eaten (describe your meal), not a recipe ingredient. */
 export async function matchLine(db: Db, userId: string, line: string, opts: { plate?: boolean; locale?: string } = {}) {
   const p = parseIngredientLine(line)
-  // one Chinese character is a whole word (蛋, 饭, 茶); one Latin letter is not. The ranges are the
+  // one Chinese character or Korean syllable is a whole word (蛋, 饭, 밥); one Latin letter is not. The ranges are the
   // ones searchKey keeps, so a character it would fold away cannot trigger a one-character search.
-  const find = async (q: string) => (q.length >= 2 || /[々㐀-䶿一-鿿豈-﫿]/.test(q) ? (await searchFoods(db, userId, { q, page: 1, pageSize: 1, complete: false } as SearchInput, opts.locale)).items[0] : undefined)
+  const find = async (q: string) => (q.length >= 2 || /[々㐀-䶿一-鿿豈-﫿]/.test(q) || ONE_HANGUL.test(q) ? (await searchFoods(db, userId, { q, page: 1, pageSize: 1, complete: false } as SearchInput, opts.locale)).items[0] : undefined)
   const cookedFirst = opts.plate && EATEN_COOKED.test(p.food) && !SAYS_RAW.test(line)
   const found = (cookedFirst ? await find(`${p.food} cooked`) : undefined) ?? (await find(p.food))
   const hit = found && reliable(found, p.food) ? found : undefined
@@ -44,17 +46,18 @@ export async function matchLine(db: Db, userId: string, line: string, opts: { pl
 
 const ONE_HAN = /^[々㐀-䶿一-鿿豈-﫿]$/
 /**
- * One Chinese character is a short query whose English word is often part of a longer one: 蛋 is egg,
+ * One Chinese character (or Korean syllable: 배, 게) is a short query whose English word is often part of a longer one: 蛋 is egg,
  * and "egg" is also in "eggplant". Such a hit counts only when its key has the character itself or the
  * English word as a whole word; anything else stays unplaced rather than logged as the wrong food.
  */
 function reliable(hit: Food, query: string): boolean {
-  if (!ONE_HAN.test(query) || hit.searchText.includes(query)) return true
+  const korean = ONE_HANGUL.test(query)
+  if ((!ONE_HAN.test(query) && !korean) || hit.searchText.includes(query)) return true
   // compared without a plural ending on either side: the word list says "mushrooms", a key may say "mushroom"
   const one = (w: string) => w.replace(/(es|s)$/, '')
   const words = new Set(hit.searchText.replace(/,/g, ' ').split(' ').flatMap((w) => [w, one(w)]))
   const has = (w: string) => words.has(w) || words.has(one(w))
-  return englishFor(query, 'zh').some((en) => en.split(' ').every(has))
+  return englishFor(query, korean ? 'ko' : 'zh').some((en) => en.split(' ').every(has))
 }
 
 /** "2 eggs, a banana and 200 g skyr" -> ["2 eggs", "a banana", "200 g skyr"] (and the same words in the other app languages). */
@@ -70,6 +73,7 @@ const SEPARATOR_ZH = /\n|;|；|,(?!\d)|，|、|。|以及|还有|還有|外加|[
 const ZH_KEEP = /和牛(?!奶)|和面(?!包|粉|团|条|筋|饼|食|糊|酱)|和麵(?!包|粉|團|條|筋|餅|食|糊|醬)|和[风風]/g
 const isChinese = (locale?: string) => !!locale && /^zh(-|$)/i.test(locale)
 export function splitMeal(text: string, locale?: string): string[] {
+  if (locale === 'ko') return splitKorean(text)
   if (isChinese(locale)) {
     const keep: string[] = []
     const marked = text.replace(ZH_KEEP, (m) => `\u0000${keep.push(m) - 1}\u0000`)
