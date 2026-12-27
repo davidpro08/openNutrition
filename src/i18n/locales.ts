@@ -13,6 +13,10 @@ const existing = (id: string): Locale | null => ((LOCALE_IDS as readonly string[
 
 export const isLocale = (v: unknown): v is Locale => typeof v === 'string' && (LOCALE_IDS as readonly string[]).includes(v)
 export const intlLocale = (l: string) => INTL[isLocale(l) ? l : 'en']
+// Korean writes dates from the largest part down: 2026년 12월, 12월 27일. The month name tells.
+const largestFirst = (month: string) => month.endsWith('월')
+export const monthYear = (month: string, year: string) => (largestFirst(month) ? `${year}년 ${month}` : `${month} ${year}`)
+export const dayMonth = (day: number, month: string) => (largestFirst(month) ? `${month} ${day}일` : `${day} ${month}`)
 export const speechLocale = (l: string) => SPEECH[isLocale(l) ? l : 'en']
 
 /**

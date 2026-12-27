@@ -14,7 +14,7 @@ import { useApi } from '@/lib/client/api'
 import { addDays, localISO } from '@/lib/client/format'
 import { useSwipeNav } from '@/lib/client/useSwipeNav'
 import type { MessageKey } from '@/i18n'
-import { intlLocale } from '@/i18n/locales'
+import { intlLocale, monthYear } from '@/i18n/locales'
 
 type View = 'week' | 'month' | 'year'
 type RingDay = RingValues & { date: string; logged: boolean; partial: string[] }
@@ -60,7 +60,7 @@ export default function CalendarPage() {
   useSwipeNav(pager, { onPrev: () => step(-1), onNext: () => step(1), canNext: nextStart <= today })
 
   const monthName = (iso: string, long = true) => new Intl.DateTimeFormat(locale, { month: long ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'))
-  const title = view === 'year' ? anchor.slice(0, 4) : view === 'month' ? `${monthName(anchor)} ${anchor.slice(0, 4)}` : `${monthName(weekStart(anchor))} ${weekStart(anchor).slice(0, 4)}`
+  const title = view === 'year' ? anchor.slice(0, 4) : view === 'month' ? monthYear(monthName(anchor), anchor.slice(0, 4)) : monthYear(monthName(weekStart(anchor)), weekStart(anchor).slice(0, 4))
   const weekdays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(addDays('2026-10-05', i) + 'T12:00:00Z')))
   const inCurrent = today >= from && today <= to && (view !== 'month' || today.slice(0, 7) === anchor.slice(0, 7))
   const sel = selected ? byDate.get(selected) : undefined
@@ -158,7 +158,7 @@ export default function CalendarPage() {
               const cells = Math.round((Date.parse(addDays(weekStart(end), 6)) - Date.parse(start)) / 86_400_000) + 1
               const isNow = ms.slice(0, 7) === today.slice(0, 7)
               return (
-                <button key={ms} className="cal-ym" onClick={() => go('month', ms)} aria-label={`${monthName(ms)} ${ms.slice(0, 4)}`}>
+                <button key={ms} className="cal-ym" onClick={() => go('month', ms)} aria-label={monthYear(monthName(ms), ms.slice(0, 4))}>
                   <span className={'cal-ym-t' + (isNow ? ' now' : '')}>{monthName(ms, false)}</span>
                   <span className="cal-ym-g">
                     {Array.from({ length: cells }, (_, i) => addDays(start, i)).map((d) =>

@@ -8,6 +8,7 @@
 // tooltip) and the first series is drawn widest underneath so equal values show as stripes.
 // Trailing points flagged `open` (today, still being logged) are drawn dashed with a hollow dot.
 import { useLayoutEffect, useRef, useState } from 'react'
+import { dayMonth } from '@/i18n/locales'
 import { splitOpenTail } from '@/lib/client/chart'
 
 const W = 340 // viewBox width; the svg stretches to its container, height comes from `h`
@@ -133,7 +134,7 @@ export function LineChart({
       for (let i = 0; i <= 2; i++) {
         const tv = t0 + ((t1 - t0) * i) / 2
         const dd = new Date(tv)
-        ticks.push({ t: tv, txt: dd.getDate() + ' ' + monthName(dd.getMonth()), anchor: i === 0 ? 'start' : i === 2 ? 'end' : 'middle' })
+        ticks.push({ t: tv, txt: dayMonth(dd.getDate(), monthName(dd.getMonth())), anchor: i === 0 ? 'start' : i === 2 ? 'end' : 'middle' })
       }
     }
     const every = Math.max(1, Math.ceil(ticks.length / 7))

@@ -19,9 +19,10 @@ export function useBrowserT(): T {
 
 export function PublicShell({ title, children }: { title: string; children: ReactNode }) {
   const t = useBrowserT()
+  const locale = useSyncExternalStore(() => () => {}, browserLocale, () => 'en')
   const router = useRouter()
   return (
-    <main className="app">
+    <main lang={locale} className="app">
       <div className="flex items-center justify-between mt-3 mb-2">
         <button className="btn plain sm !px-0" onClick={() => goBack(router, '/')}><Icon name="chevronLeft" /> {t('common.back')}</button>
         <Link href="/" className="inline-flex items-center gap-2"><Mark size={28} /><span className="font-semibold">openNutrition</span></Link>

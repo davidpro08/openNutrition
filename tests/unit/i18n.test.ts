@@ -10,7 +10,7 @@ import zh from '@/i18n/zh'
 import zhHant from '@/i18n/zh-Hant'
 import ko from '@/i18n/ko'
 import { translator } from '@/i18n'
-import { intlLocale, localName, pickLocale } from '@/i18n/locales'
+import { dayMonth, intlLocale, localName, monthYear, pickLocale } from '@/i18n/locales'
 
 const PACKS = { de, fr, it: it_, es, pt, vi, 'zh-Hans': zh, 'zh-Hant': zhHant, ko }
 
@@ -58,6 +58,10 @@ describe('translations', () => {
     expect(pickLocale('ko-KR,ko;q=0.9,en;q=0.8')).toBe('ko')
     expect(pickLocale(['ja-JP'])).toBe('en')
     expect(intlLocale('ko')).toBe('ko-KR')
+    expect(monthYear('12월', '2026')).toBe('2026년 12월')
+    expect(monthYear('December', '2026')).toBe('December 2026')
+    expect(dayMonth(27, '12월')).toBe('12월 27일')
+    expect(dayMonth(27, 'Dec')).toBe('27 Dec')
     expect(intlLocale('zh-Hans')).toBe('zh-CN')
     expect(intlLocale('zh-Hant')).toBe('zh-TW')
     // a Taiwan source's name stored under zh-TW shows in Traditional Chinese, not in Simplified

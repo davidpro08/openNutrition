@@ -23,7 +23,7 @@ import type { User } from '@/lib/client/types'
 import { lbToKg } from '@/lib/nutrients/units'
 import type { NutrientCode, NutrientMap } from '@/lib/nutrients/registry'
 import type { MessageKey } from '@/i18n'
-import { intlLocale } from '@/i18n/locales'
+import { intlLocale, monthYear } from '@/i18n/locales'
 import { STATS_RANGED, statsVisible, type StatsCard } from '@/lib/statsLayout'
 
 interface DayRow {
@@ -135,7 +135,7 @@ export default function StatsPage() {
     const w = /^(\d{4})-W(\d{1,2})$/.exec(p)
     if (w) return t('insights.week', { n: Number(w[2]) })
     const m = /^(\d{4})-(\d{2})$/.exec(p)
-    return m ? `${monthName(Number(m[2]) - 1)} ${m[1]}` : p
+    return m ? monthYear(monthName(Number(m[2]) - 1), m[1]) : p
   }
 
   return (
