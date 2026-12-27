@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="update_channel">앱 업데이트</string>
+    <string name="update_title">openNutrition %1$s 버전이 나왔어요</string>
+    <string name="update_text">눌러서 업데이트하세요. 데이터는 그대로예요.</string>
+    <string name="update_ready_text">준비됐어요. 눌러서 설치하세요. 데이터는 그대로예요.</string>
+    <string name="update_install">설치</string>
+</resources>
